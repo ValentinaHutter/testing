@@ -14,6 +14,8 @@ TESTS = [
      "datetime": "2025-12-01T00:00:00Z/2026-12-01T00:00:00Z", "limit": 50, "runs": 5, "pause": 3},
     {"name": "nisar", "file": "nisar.csv", "collection": "NISAR_L1_RSLC_BETA_V1_1", "bbox": [-112, 55, -107, 60],
      "datetime": "2025-12-01T00:00:00Z/2026-12-01T00:00:00Z", "limit": 50, "runs": 5, "pause": 3},
+    {"name": "nisar", "file": "nisar.csv", "collection": "NISAR_L1_RSLC_BETA_V1_1", "bbox": [163,77,168,82],
+     "datetime": "2025-12-01T00:00:00Z/2026-12-01T00:00:00Z", "limit": 50, "runs": 5, "pause": 3},
     {"name": "sentinel2", "file": "sentinel2.csv", "collection": "S2_MSI_L2A", "bbox": [-112, 55, -111, 56],
      "datetime": "2025-06-01T00:00:00Z/2025-06-08T00:00:00Z", "limit": 50, "runs": 3, "pause": 10},
 ]
