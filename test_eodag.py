@@ -8,18 +8,17 @@ from pystac_client import Client
 CATALOGUE = "https://catalogue.services.eodc.eu/"
 
 TESTS = [
-    {"name": "biomass_area1", "collection": "BiomassLevel2a", "bbox": [122, -35, 127, -30],
+    {"name": "biomass_area1", "file": "biomass.csv", "collection": "BiomassLevel2a", "bbox": [122, -35, 127, -30],
      "datetime": "2025-12-01T00:00:00Z/2026-12-01T00:00:00Z", "limit": 50, "runs": 10, "pause": 3},
-    {"name": "biomass_area2", "collection": "BiomassLevel2a", "bbox": [-86, -2, -81, 3],
+    {"name": "biomass_area2", "file": "biomass.csv", "collection": "BiomassLevel2a", "bbox": [-86, -2, -81, 3],
      "datetime": "2025-12-01T00:00:00Z/2026-12-01T00:00:00Z", "limit": 50, "runs": 5, "pause": 3},
-    {"name": "nisar", "collection": "NISAR_L1_RSLC_BETA_V1_1", "bbox": [-112, 55, -107, 60],
+    {"name": "nisar", "file": "nisar.csv", "collection": "NISAR_L1_RSLC_BETA_V1_1", "bbox": [-112, 55, -107, 60],
      "datetime": "2025-12-01T00:00:00Z/2026-12-01T00:00:00Z", "limit": 50, "runs": 5, "pause": 3},
-    {"name": "sentinel2", "collection": "S2_MSI_L2A", "bbox": [-112, 55, -111, 56],
+    {"name": "sentinel2", "file": "sentinel2.csv", "collection": "S2_MSI_L2A", "bbox": [-112, 55, -111, 56],
      "datetime": "2025-06-01T00:00:00Z/2025-06-08T00:00:00Z", "limit": 50, "runs": 3, "pause": 10},
 ]
 
-RESULTS = os.path.join("results", "search_tests.csv")
-OLD_RESULTS = os.path.join("results", "biomass_search.csv")  # first version, Biomass area 1 only
+RESULTS_DIR = "results"
 FIELDS = ["timestamp_utc", "test", "collection", "bbox", "run", "status", "pages", "items", "seconds", "error"]
 
 
@@ -27,26 +26,9 @@ def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def migrate_old_results():
-    """Move rows of the first version (Biomass area 1 only) into the new file."""
-    if not os.path.exists(OLD_RESULTS) or os.path.exists(RESULTS):
-        return
-    t = TESTS[0]
-    with open(OLD_RESULTS, newline="") as f:
-        old = list(csv.DictReader(f))
-    with open(RESULTS, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=FIELDS)
-        w.writeheader()
-        for r in old:
-            w.writerow({**{k: r.get(k, "") for k in FIELDS}, "test": t["name"], "collection": t["collection"],
-                        "bbox": " ".join(map(str, t["bbox"]))})
-    os.remove(OLD_RESULTS)
-    print(f"moved {len(old)} rows from {OLD_RESULTS} to {RESULTS}")
-
-
-def write(rows):
-    new_file = not os.path.exists(RESULTS)
-    with open(RESULTS, "a", newline="") as f:
+def write(path, rows):
+    new_file = not os.path.exists(path)
+    with open(path, "a", newline="") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)
         if new_file:
             w.writeheader()
@@ -90,22 +72,23 @@ def run_test(client, t):
 
 
 def main():
-    os.makedirs(os.path.dirname(RESULTS), exist_ok=True)
-    migrate_old_results()
+    os.makedirs(RESULTS_DIR, exist_ok=True)
     try:
         client = Client.open(CATALOGUE)
-    except Exception as e:  # catalogue not reachable at all: record it for every test and stop
+    except Exception as e:
         msg = f"{type(e).__name__}: {e}".replace("\n", " ")[:500]
         print(f"could not open catalogue: {msg}")
-        write([{"timestamp_utc": now(), "test": t["name"], "collection": t["collection"],
+        for t in TESTS:
+            write(os.path.join(RESULTS_DIR, t["file"]), [{
+                "timestamp_utc": now(), "test": t["name"], "collection": t["collection"],
                 "bbox": " ".join(map(str, t["bbox"])), "run": 0, "status": "error", "pages": "", "items": "",
-                "seconds": "", "error": msg} for t in TESTS])
+                "seconds": "", "error": msg}])
         return
 
     all_rows = []
     for t in TESTS:
         rows = run_test(client, t)
-        write(rows)
+        write(os.path.join(RESULTS_DIR, t["file"]), rows)
         all_rows += rows
 
     print("\nsummary:")
@@ -114,7 +97,8 @@ def main():
         ok = [r for r in rows if r["status"] == "ok"]
         median = sorted(r["seconds"] for r in ok)[len(ok) // 2] if ok else None
         print(f"  {t['name']:15} {len(ok)}/{len(rows)} ok" + (f", median {median:.1f}s" if median is not None else ""))
-    print(f"results appended to {RESULTS}")
+    files = ", ".join(dict.fromkeys(os.path.join(RESULTS_DIR, t["file"]) for t in TESTS))
+    print(f"results appended to {files}")
 
 
 if __name__ == "__main__":
