@@ -7,8 +7,8 @@ from eodc_connect.auth import EODCConnection
 from pystac_client import Client
 import requests
 
-user = os.getenv("USERNAME")
-pwd = os.getenv("PASSWORD")
+user = str(os.getenv("USERNAME"))
+pwd = str(os.getenv("PASSWORD"))
 conn = EODCConnection(user, pwd)
 
 CATALOGUE = "https://catalogue.services.eodc.eu/"
