@@ -71,7 +71,7 @@ def run_test(client, t):
             timeout=60,
         )
         print(response.status_code, response.text)
-        if response.status_code == 200:
+        if response.status_code == 302:
             break
         if run < t["runs"]:
             time.sleep(t["pause"])
