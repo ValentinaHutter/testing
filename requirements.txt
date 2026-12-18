@@ -1,5 +1,6 @@
 certifi==2026.11.20
 charset-normalizer==3.5.3
+eodc-connect==0.2.2
 idna==3.22
 pystac==1.16.1
 pystac-client==0.9.1

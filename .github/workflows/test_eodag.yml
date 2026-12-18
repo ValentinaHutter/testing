@@ -30,6 +30,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Run EODAG Download Test
+        run: python test_eodag_download.py
+
       - name: Run EODAG Test
         run: python test_eodag.py
 
