@@ -10,6 +10,7 @@ import requests
 user = str(os.getenv("USERNAME"))
 pwd = str(os.getenv("PASSWORD"))
 conn = EODCConnection(user, pwd)
+token = conn.get_access_token()
 
 CATALOGUE = "https://catalogue.services.eodc.eu/"
 
@@ -60,6 +61,8 @@ def run_test(client, t):
         status, error = "error", f"{type(e).__name__}: {e}".replace("\n", " ")[:500]
     t0 = time.perf_counter()
     for run in range(1, t["runs"] + 1):
+        if conn.is_token_expired():
+            conn.refresh()
         token = conn.get_access_token()
         response = requests.get(
             href,
