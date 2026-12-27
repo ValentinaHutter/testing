@@ -12,3 +12,4 @@ timestamp_utc,test,collection,run,status,seconds,error
 2026-12-25T21:58:52+00:00,nisar_soil_moisture,NISAR_L3_SME2_PROVISIONAL_V1,2,ok,62.29,
 2026-12-26T11:42:26+00:00,nisar_soil_moisture,NISAR_L3_SME2_PROVISIONAL_V1,2,ok,62.04,
 2026-12-26T20:55:05+00:00,nisar_soil_moisture,NISAR_L3_SME2_PROVISIONAL_V1,2,ok,62.21,
+2026-12-27T11:49:25+00:00,nisar_soil_moisture,NISAR_L3_SME2_PROVISIONAL_V1,2,ok,66.84,
